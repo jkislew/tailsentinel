@@ -72,6 +72,14 @@ missing-data honesty, and the 5%-impact sizing math.
 
 ## Screenshots
 
-See `screenshots/` (added before submission).
+Labelled sample fixtures (not live data):
+
+![Healthy sample — PASS](screenshots/01-healthy-pass.png)
+![Exit trap sample](screenshots/02-exit-trap.png)
+![Rug risk sample — AVOID](screenshots/03-rug-avoid.png)
+
+## Demo video
+
+63-second demo: [`demo.mp4`](demo.mp4) (also at https://jkislew.github.io/tailsentinel/demo.mp4)
 
 Not financial advice.

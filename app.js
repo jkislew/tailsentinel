@@ -27,7 +27,15 @@ export function parseToken(info, token, pools) {
   const dist = holders.distribution_percentage || {};
   const poolList = pools?.data || token?.included?.filter((x) => x.type === 'pool') || [];
   const reserves = poolList.map((p) => num(p.attributes?.reserve_in_usd)).filter((x) => x !== null);
-  const boolOrNull = (v) => (v === true || v === false ? v : null);
+  const boolOrNull = (v) => {
+    if (v === true || v === false) return v;
+    if (typeof v === 'string') {
+      const s = v.trim().toLowerCase();
+      if (s === 'yes' || s === 'true') return true;
+      if (s === 'no' || s === 'false') return false;
+    }
+    return null;
+  };
   return {
     name: ia.name || ta.name || 'Unknown token',
     symbol: ia.symbol || ta.symbol || '',
