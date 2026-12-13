@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TailSentinel — can you actually exit this Solana token?</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:820px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#14201a;background:#f7faf7}
+  h1{margin-bottom:.2rem} .tag{color:#456} .card{background:#fff;border:1px solid #d8e4da;border-radius:12px;padding:1rem 1.2rem;margin:1rem 0}
+  label{display:block;font-size:.85rem;font-weight:600;margin-top:.7rem}
+  input,select{width:100%;padding:.55rem;border:1px solid #b9cbbd;border-radius:8px;box-sizing:border-box}
+  button{background:#0e7a3d;color:#fff;border:0;border-radius:8px;padding:.6rem 1rem;cursor:pointer;margin:.4rem .3rem 0 0}
+  button:hover{background:#0a5f30} #samples button{background:#e7f0e9;color:#0e5a2e}
+  .verdict{display:inline-block;border:2px solid;border-radius:10px;padding:.3rem .9rem;font-weight:800;font-size:1.2rem;margin:.4rem 0}
+  .exitbox{background:#eef7f0;border-radius:10px;padding:.8rem 1rem;margin:.6rem 0}
+  .lines li{margin:.35rem 0} .lines .bad{color:#b00} .lines .warn{color:#9a6200} .lines .unknown{color:#667}
+  .src{color:#89a;font-size:.8em} .badge-sample{background:#fff3cd;border:1px solid #e6c860;padding:.4rem .7rem;border-radius:8px}
+  .badge-live{background:#e2f5e8;border:1px solid #7cc79a;padding:.4rem .7rem;border-radius:8px}
+  .attr{color:#678;font-size:.85rem} .sym{color:#678;font-size:.8em}
+</style>
+</head>
+<body>
+<h1>🛡️ TailSentinel</h1>
+<p class="tag">Paste a Solana token mint. Get a grounded PASS / WATCH / AVOID memo — with the question most dashboards skip: <strong>at your position size, can the deepest pool actually let you out?</strong> Every figure traces to a CoinGecko response; missing data is stated, never invented.</p>
+
+<div class="card">
+  <label>Solana token mint address</label>
+  <input id="mint" placeholder="e.g. EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">
+  <label>Your intended position size (USD)</label>
+  <input id="position" type="number" value="1000" min="0">
+  <button id="scan">Scan with CoinGecko</button>
+  <p id="status"></p>
+  <div id="samples"></div>
+</div>
+
+<div class="card">
+  <label>CoinGecko API key (optional — samples work without one; key stays in this browser session only)</label>
+  <input id="apikey" type="password" placeholder="CG-…" autocomplete="off">
+  <label>Key tier</label>
+  <select id="tier"><option value="demo">Demo / Analyst (api.coingecko.com)</option><option value="pro">Pro (pro-api.coingecko.com)</option></select>
+  <button id="saveKey">Save key for session</button>
+</div>
+
+<div id="result" class="card">Run a scan or pick a labelled sample above.</div>
+
+<p class="attr">Built for the CoinGecko Long Tail hackathon (AI Agents track). Data by <a href="https://www.coingecko.com">CoinGecko</a>. Not financial advice.</p>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
