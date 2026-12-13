@@ -17,6 +17,9 @@
   .src{color:#89a;font-size:.8em} .badge-sample{background:#fff3cd;border:1px solid #e6c860;padding:.4rem .7rem;border-radius:8px}
   .badge-live{background:#e2f5e8;border:1px solid #7cc79a;padding:.4rem .7rem;border-radius:8px}
   .attr{color:#678;font-size:.85rem} .sym{color:#678;font-size:.8em}
+  textarea{width:100%;padding:.55rem;border:1px solid #b9cbbd;border-radius:8px;box-sizing:border-box;font-family:monospace;font-size:.8rem}
+  .badge-snap{background:#e8f0fe;border:1px solid #7aa2e0;padding:.4rem .7rem;border-radius:8px}
+  #watchLog li{margin:.4rem 0} .chg{font-weight:700}
 </style>
 </head>
 <body>
@@ -41,7 +44,27 @@
   <button id="saveKey">Save key for session</button>
 </div>
 
-<div id="result" class="card">Run a scan or pick a labelled sample above.</div>
+<div class="card">
+  <h2>📸 Real CoinGecko snapshot — no key needed</h2>
+  <p>Five real Solana tokens captured from the CoinGecko API, frozen with a timestamp so you can judge the memo on real data instantly. Live scan above refreshes any mint with your own key.</p>
+  <div id="snapshot"></div>
+</div>
+
+<div class="card">
+  <h2>🤖 Watch Agent</h2>
+  <p>The agent monitors a watchlist, re-scans on an interval, decides PASS / WATCH / AVOID at your position size, and writes a change memo whenever a verdict moves. Read-only: it never trades or signs. Without a key it runs on the snapshot above; with your key it re-fetches live CoinGecko data each pass.</p>
+  <label>Watchlist — one Solana mint per line</label>
+  <textarea id="watchlist" rows="5"></textarea>
+  <label>Re-scan interval</label>
+  <select id="watchInterval"><option value="60">1 minute</option><option value="300" selected>5 minutes</option><option value="900">15 minutes</option></select>
+  <button id="watchOnce">Run one agent pass</button>
+  <button id="watchStart">Start monitoring</button>
+  <button id="watchStop" disabled>Stop</button>
+  <p id="watchStatus"></p>
+  <ul id="watchLog"></ul>
+</div>
+
+<div id="result" class="card">Run a scan, pick a snapshot token, or run the Watch Agent above.</div>
 
 <p class="attr">Built for the CoinGecko Long Tail hackathon (AI Agents track). Data by <a href="https://www.coingecko.com">CoinGecko</a>. Not financial advice.</p>
 <script type="module" src="./app.js"></script>

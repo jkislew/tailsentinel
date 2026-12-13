@@ -1,5 +1,7 @@
 import { assessToken, fmt } from './risk.js';
 import { FIXTURES } from './fixtures.js';
+import { SNAPSHOT, SNAPSHOT_CAPTURED_AT } from './snapshot.js';
+import { parseWatchlist, scanWatchlist } from './watch.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (v) => (v === null || v === undefined || v === '' ? null : Number(v));
@@ -64,11 +66,11 @@ async function fetchLive(mint) {
 }
 
 // ---- Render ----
-function render(data, positionUsd, sample) {
+function render(data, positionUsd, sample, snapshotAt) {
   const r = assessToken(data, positionUsd);
   const color = { PASS: '#1a9e54', WATCH: '#d9930d', AVOID: '#d33' }[r.verdict];
   $('result').innerHTML = `
-    ${sample ? '<div class="badge-sample">SAMPLE DATA — labelled fixture, not live. Enter a CoinGecko key + mint for live data.</div>' : '<div class="badge-live">LIVE — data by CoinGecko API</div>'}
+    ${snapshotAt ? `<div class="badge-snap">REAL SNAPSHOT — CoinGecko data captured ${snapshotAt}. Live scan refreshes it.</div>` : sample ? '<div class="badge-sample">SAMPLE DATA — labelled fixture, not live. Enter a CoinGecko key + mint for live data.</div>' : '<div class="badge-live">LIVE — data by CoinGecko API</div>'}
     <h2>${escapeHtml(data.name)} <span class="sym">${escapeHtml(data.symbol || '')}</span></h2>
     <div class="verdict" style="border-color:${color};color:${color}">${r.verdict} · score ${r.score}/100</div>
     ${r.exit ? `<div class="exitbox"><strong>Exit-liquidity sizing</strong><br>
@@ -104,4 +106,48 @@ $('scan').addEventListener('click', async () => {
   } catch (e) {
     $('status').textContent = 'Live fetch failed: ' + e.message + ' — check key/tier, or try a sample below.';
   }
+});
+
+
+// ---- Real snapshot (no key needed) ----
+$('snapshot').innerHTML = `<p class="attr">Captured ${SNAPSHOT_CAPTURED_AT} · data by CoinGecko</p>` +
+  SNAPSHOT.map((t) => `<button data-snap="${t.mint}">${escapeHtml(t.data.symbol || t.data.name)}</button>`).join(' ');
+document.querySelectorAll('[data-snap]').forEach((b) => b.addEventListener('click', () => {
+  const t = SNAPSHOT.find((x) => x.mint === b.dataset.snap);
+  $('mint').value = t.mint;
+  render(t.data, $('position').value, false, SNAPSHOT_CAPTURED_AT);
+}));
+
+// ---- Watch Agent ----
+$('watchlist').value = SNAPSHOT.map((t) => t.mint).join('\n');
+let watchPrev = {};
+let watchTimer = null;
+async function agentPass() {
+  const mints = parseWatchlist($('watchlist').value);
+  if (!mints.length) { $('watchStatus').textContent = 'Add at least one valid Solana mint.'; return; }
+  const hasKey = !!sessionStorage.getItem('cg_key');
+  const snapByMint = Object.fromEntries(SNAPSHOT.map((t) => [t.mint, t.data]));
+  $('watchStatus').textContent = `Agent pass running (${hasKey ? 'live CoinGecko' : 'snapshot data — add a key for live'})…`;
+  const { results, changes, next } = await scanWatchlist(
+    async (mint) => (hasKey ? fetchLive(mint) : snapByMint[mint] || (() => { throw new Error('not in snapshot; add a CoinGecko key for live fetch'); })()),
+    mints, $('position').value, watchPrev);
+  watchPrev = next;
+  const now = new Date().toISOString().slice(11, 19) + ' UTC';
+  const rows = results.map((r) => r.error
+    ? `<li>${r.mint.slice(0, 8)}… — fetch failed: ${escapeHtml(r.error)}</li>`
+    : `<li><strong>${escapeHtml(r.symbol || r.name)}</strong> ${r.verdict} · ${r.score}/100${r.exit ? ` · exit impact ${r.exit.impactPct.toFixed(1)}% at your size` : ''}</li>`).join('');
+  const memos = changes.map((c) => `<li class="chg">⚠️ ${escapeHtml(c.memo)}</li>`).join('');
+  $('watchLog').innerHTML = `<li><em>${now} pass</em><ul>${rows}${memos || '<li>No verdict changes since last pass.</li>'}</ul></li>` + $('watchLog').innerHTML;
+  $('watchStatus').textContent = `Last pass ${now}. ${changes.length} verdict change(s).`;
+}
+$('watchOnce').addEventListener('click', agentPass);
+$('watchStart').addEventListener('click', () => {
+  agentPass();
+  watchTimer = setInterval(agentPass, Number($('watchInterval').value) * 1000);
+  $('watchStart').disabled = true; $('watchStop').disabled = false;
+});
+$('watchStop').addEventListener('click', () => {
+  clearInterval(watchTimer); watchTimer = null;
+  $('watchStart').disabled = false; $('watchStop').disabled = true;
+  $('watchStatus').textContent = 'Monitoring stopped.';
 });

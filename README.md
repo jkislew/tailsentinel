@@ -12,6 +12,23 @@ CoinGecko response — and answers the question most dashboards skip:
 
 Built during the CoinGecko **Long Tail** hackathon (AI Agents track, Superteam Earn).
 
+## Watch Agent + real snapshot (no key needed to judge)
+
+- **Real snapshot:** five real Solana tokens (PYTH, BONK, $WIF, JUP, and a small
+  trending token, FAUCAT) captured from the CoinGecko API and frozen in
+  `snapshot.js` with a UTC capture timestamp. Click one and the full memo runs
+  on real data instantly — no API key required. The key used to capture the
+  snapshot is not in this repo; figures age from the capture time and a live
+  scan with your own key refreshes any mint.
+- **Watch Agent:** paste a watchlist of Solana mints and a position size. The
+  agent researches (CoinGecko fetch per mint), monitors (re-scans on a 1/5/15
+  minute interval), decides (deterministic PASS / WATCH / AVOID at your size,
+  exit-liquidity math included), and acts by writing a change memo whenever a
+  verdict moves, quoting the drivers and endpoint sources. Without a key it
+  runs on the snapshot; with your key each pass re-fetches live data. It is
+  read-only — no wallet, no signing, no trading; the alert memo is the action,
+  and the rule engine stays auditable instead of a black-box LLM verdict.
+
 ## How CoinGecko API is used
 
 CoinGecko is the sole data source. Each memo line cites its endpoint; missing data
@@ -57,26 +74,30 @@ python3 -m http.server 8000   # or any static server
 # open http://localhost:8000
 ```
 
-Try the three labelled **sample fixtures** first (healthy / exit trap / rug risk —
-clearly badged "SAMPLE DATA, not live"), then paste a CoinGecko key + a real mint
-for live data. See `.env.example` for the key variables if you wire a backend.
+Click a **real snapshot** token first (real CoinGecko data, timestamped, no key
+needed), run one **Watch Agent** pass over the default watchlist, then paste a
+CoinGecko key + any real mint for live data. Three labelled sample fixtures
+(healthy / exit trap / rug risk) remain for edge cases. See `.env.example` for
+the key variables if you wire a backend.
 
 ## Tests
 
 ```bash
-node test/risk.test.mjs
+node test/risk.test.mjs && node test/watch.test.mjs
 ```
 
 Covers verdict thresholds, exit-trap detection, hard-AVOID authorities,
-missing-data honesty, and the 5%-impact sizing math.
+missing-data honesty, the 5%-impact sizing math, snapshot integrity, and the
+Watch Agent loop (watchlist parsing, verdict-change memo, fetch-failure honesty).
 
 ## Screenshots
 
-Labelled sample fixtures (not live data):
+Labelled sample fixtures (not live data), plus the Watch Agent / real-snapshot view:
 
 ![Healthy sample — PASS](screenshots/01-healthy-pass.png)
 ![Exit trap sample](screenshots/02-exit-trap.png)
 ![Rug risk sample — AVOID](screenshots/03-rug-avoid.png)
+![Watch Agent + real snapshot](screenshots/04-watch-agent-snapshot.png)
 
 ## Demo video
 
